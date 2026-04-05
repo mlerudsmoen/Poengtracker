@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kortspill Poengtracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>♥️♣️ Poengtracker ♠️♦️</h1>
+            <p class="subtitle">Følg poengene dine gjennom spillet</p>
+        </header>
+
+        <section class="setup-section">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="playerInput" 
+                    placeholder="Skriv navn på deltaker..." 
+                    class="player-input"
+                >
+                <button onclick="addPlayer()" class="btn-add">Legg til deltaker</button>
+            </div>
+            <button onclick="resetGame()" class="btn-reset">Nullstill hele spillet</button>
+        </section>
+
+        <section class="game-section">
+            <div class="table-wrapper">
+                <table id="scoreTable" class="score-table">
+                    <thead>
+                        <tr id="headerRow">
+                            <th class="round-col">Runde</th>
+                            <!-- Deltakere legges inn her -->
+                        </tr>
+                    </thead>
+                    <tbody id="scoreBody">
+                        <!-- Dynamisk innhold -->
+                    </tbody>
+                    <tfoot>
+                        <tr id="totalRow">
+                            <th class="round-col">TOTAL</th>
+                            <!-- Totaler legges inn her -->
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="controls">
+                <button onclick="addRound()" class="btn-round">+ Legg til runde</button>
+            </div>
+        </section>
+
+        <section class="stats-section">
+            <h3>Lederstatus</h3>
+            <div id="leaderboard" class="leaderboard">
+                <!-- Dynamisk oppdatert -->
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
