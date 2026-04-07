@@ -61,6 +61,14 @@ function addRound() {
     renderTable();
     updateLeaderboard();
     saveData();
+
+    // Fokuser på første input i nye runden
+    const firstInputId = `score-0-${rounds - 1}`;
+    const firstInput = document.getElementById(firstInputId);
+    if (firstInput) {
+        firstInput.focus();
+        firstInput.select();
+    }
 }
 
 // Oppdater poengsum når bruker endrer verdi
@@ -138,6 +146,8 @@ function renderTable() {
                     value="${score}"
                     onchange="updateScore(${playerIndex}, ${roundIndex})"
                     oninput="updateScore(${playerIndex}, ${roundIndex})"
+                    onfocus="this.select()"
+                    onkeydown="if(event.key === 'Enter' && ${playerIndex} === ${players.length - 1}) { event.preventDefault(); addRound(); }"
                 >
             `;
             tr.appendChild(td);

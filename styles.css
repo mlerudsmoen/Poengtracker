@@ -178,6 +178,9 @@ header .subtitle {
     background: linear-gradient(135deg, #5dade2 0%, #7fb3d5 100%);
     color: white;
     font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
 }
 
 .score-table th, .score-table td {
