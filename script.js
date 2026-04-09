@@ -1,6 +1,7 @@
 // State management
 let players = [];
 let rounds = 0;
+let gameMode = 'highest'; // 'highest' eller 'lowest'
 
 // Initialize with some demo data (optional)
 function initGame() {
@@ -11,6 +12,8 @@ function initGame() {
             const data = JSON.parse(savedData);
             players = data.players;
             rounds = data.rounds;
+            gameMode = data.gameMode || 'highest';
+            document.getElementById('gameMode').value = gameMode;
             renderTable();
             updateLeaderboard();
         } catch (e) {
@@ -82,6 +85,26 @@ function updateScore(playerIndex, roundIndex) {
     saveData();
 }
 
+// Håndter tastetrykk i poengfelt
+function handleScoreKeydown(event, playerIndex, roundIndex) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        
+        // Hvis dette er siste spiller i runden, legg til ny runde
+        if (playerIndex === players.length - 1) {
+            addRound();
+        } else {
+            // Hopp til neste spiller i samme runde
+            const nextInputId = `score-${playerIndex + 1}-${roundIndex}`;
+            const nextInput = document.getElementById(nextInputId);
+            if (nextInput) {
+                nextInput.focus();
+                nextInput.select();
+            }
+        }
+    }
+}
+
 // Slett deltaker
 function deletePlayer(index) {
     if (confirm(`Er du sikker på at du vil slette ${players[index].name}?`)) {
@@ -147,7 +170,7 @@ function renderTable() {
                     onchange="updateScore(${playerIndex}, ${roundIndex})"
                     oninput="updateScore(${playerIndex}, ${roundIndex})"
                     onfocus="this.select()"
-                    onkeydown="if(event.key === 'Enter' && ${playerIndex} === ${players.length - 1}) { event.preventDefault(); addRound(); }"
+                    onkeydown="handleScoreKeydown(event, ${playerIndex}, ${roundIndex})"
                 >
             `;
             tr.appendChild(td);
@@ -188,11 +211,17 @@ function updateLeaderboard() {
         return;
     }
 
-    // Sorter etter poeng (stigende - høyest poeng først)
+    // Sorter etter poeng (avhengig av spillmodus)
     const sorted = [...players].map((player, index) => ({
         ...player,
         total: getTotal(index)
-    })).sort((a, b) => b.total - a.total);
+    })).sort((a, b) => {
+        if (gameMode === 'lowest') {
+            return a.total - b.total; // Lavest først
+        } else {
+            return b.total - a.total; // Høyest først
+        }
+    });
 
     // Vis top 3
     sorted.slice(0, 3).forEach((player, position) => {
@@ -229,6 +258,8 @@ function resetGame() {
     if (confirm('Er du sikker på at du vil nullstille hele spillet?')) {
         players = [];
         rounds = 0;
+        gameMode = 'highest';
+        document.getElementById('gameMode').value = gameMode;
         document.getElementById('playerInput').value = '';
         renderTable();
         updateLeaderboard();
@@ -236,11 +267,19 @@ function resetGame() {
     }
 }
 
+// Endre spillmodus
+function changeGameMode() {
+    gameMode = document.getElementById('gameMode').value;
+    updateLeaderboard();
+    saveData();
+}
+
 // Lagre data til localStorage
 function saveData() {
     const data = {
         players: players,
-        rounds: rounds
+        rounds: rounds,
+        gameMode: gameMode
     };
     localStorage.setItem('kortspillData', JSON.stringify(data));
 }

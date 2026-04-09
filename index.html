@@ -11,6 +11,13 @@
         <header>
             <h1>♥️♣️ Poengtracker ♠️♦️</h1>
             <p class="subtitle">Følg poengene dine gjennom spillet</p>
+            <div class="game-mode-selector">
+                <label for="gameMode">Spillmodus:</label>
+                <select id="gameMode" onchange="changeGameMode()">
+                    <option value="highest">Mest poeng vinner</option>
+                    <option value="lowest">Minst poeng vinner</option>
+                </select>
+            </div>
         </header>
 
         <section class="setup-section">

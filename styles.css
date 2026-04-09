@@ -59,6 +59,35 @@ header h1 {
     text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.05);
 }
 
+.game-mode-selector {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
+
+.game-mode-selector label {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.game-mode-selector select {
+    padding: 0.5rem 1rem;
+    border: 2px solid #5dade2;
+    border-radius: 8px;
+    background: white;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.game-mode-selector select:focus {
+    outline: none;
+    border-color: #2c3e50;
+    box-shadow: 0 0 0 3px rgba(93, 173, 226, 0.2);
+}
+
 header .subtitle {
     font-size: 1.1rem;
     opacity: 0.85;
