@@ -193,8 +193,8 @@ header .subtitle {
 }
 
 .table-wrapper {
-    overflow-x: auto;
-    margin-bottom: 1.5rem;
+    overflow: auto;
+    max-height: 60vh;
 }
 
 .score-table {

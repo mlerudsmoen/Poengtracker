@@ -18,6 +18,16 @@
                     <option value="lowest">Minst poeng vinner</option>
                 </select>
             </div>
+            <div class="game-mode-selector">
+                <label for="gameType">Spill</label>
+                <select id="gameType" onchange="changeGameType()">
+                    <option value="normal">Ordinært spill</option>
+                    <option value="femkamp">Femkamp</option>
+                    <option value="boms">Boms og president</option>
+                    <option value="301">301</option>
+                    <option value="casino">Casino</option>
+                </select>
+            </div>
         </header>
 
         <section class="setup-section">
@@ -55,7 +65,7 @@
             </div>
 
             <div class="controls">
-                <button onclick="addRound()" class="btn-round">+ Legg til runde</button>
+                <button id="addRoundBtn" onclick="addRound()" class="btn-round">+ Legg til runde</button>
             </div>
         </section>
 

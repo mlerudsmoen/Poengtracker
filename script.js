@@ -2,6 +2,7 @@
 let players = [];
 let rounds = 0;
 let gameMode = 'highest'; // 'highest' eller 'lowest'
+let gameType = 'normal'; // 'normal', 'femkamp', 'boms', '301'
 
 // Initialize with some demo data (optional)
 function initGame() {
@@ -13,7 +14,10 @@ function initGame() {
             players = data.players;
             rounds = data.rounds;
             gameMode = data.gameMode || 'highest';
+            gameType = data.gameType || 'normal';
             document.getElementById('gameMode').value = gameMode;
+            document.getElementById('gameType').value = gameType;
+            applyGameTypeRules();
             renderTable();
             updateLeaderboard();
         } catch (e) {
@@ -37,6 +41,13 @@ function addPlayer() {
         return;
     }
 
+    if (gameType === 'femkamp' && rounds < 5) {
+        rounds = 5;
+        players.forEach(player => {
+            player.scores = player.scores.concat(Array(rounds - player.scores.length).fill(0));
+        });
+    }
+
     players.push({
         name: name,
         scores: Array(rounds).fill(0)
@@ -53,6 +64,11 @@ function addPlayer() {
 function addRound() {
     if (players.length === 0) {
         alert('Legg til minst en deltaker før du legger til runder!');
+        return;
+    }
+
+    if (gameType === 'femkamp' && rounds >= 5) {
+        alert('Femkamp har allerede 5 runder.');
         return;
     }
 
@@ -117,7 +133,11 @@ function deletePlayer(index) {
 
 // Beregn total for en deltaker
 function getTotal(playerIndex) {
-    return players[playerIndex].scores.reduce((sum, score) => sum + score, 0);
+    const sum = players[playerIndex].scores.reduce((sum, score) => sum + score, 0);
+    if (gameType === '301') {
+        return 301 - sum;
+    }
+    return sum;
 }
 
 // Render tabell
@@ -147,6 +167,8 @@ function renderTable() {
     // Rens body
     scoreBody.innerHTML = '';
 
+    const femkampLabels = ['Minst stikk', 'Kløver', 'Damer', 'Kabal', 'Mest stikk'];
+
     // Legg til runder som rader
     for (let roundIndex = 0; roundIndex < rounds; roundIndex++) {
         const tr = document.createElement('tr');
@@ -154,7 +176,13 @@ function renderTable() {
         // Rundé-navn
         const roundTd = document.createElement('td');
         roundTd.className = 'round-col';
-        roundTd.textContent = `Runde ${roundIndex + 1}`;
+        if (gameType === 'femkamp') {
+            roundTd.textContent = femkampLabels[roundIndex] || `Runde ${roundIndex + 1}`;
+        } else if (gameType === '301') {
+            roundTd.textContent = `Runde ${roundIndex + 1}`;
+        } else {
+            roundTd.textContent = `Runde ${roundIndex + 1}`;
+        }
         tr.appendChild(roundTd);
 
         // Poeng for denne runden for hver deltaker
@@ -259,7 +287,10 @@ function resetGame() {
         players = [];
         rounds = 0;
         gameMode = 'highest';
+        gameType = 'normal';
         document.getElementById('gameMode').value = gameMode;
+        document.getElementById('gameType').value = gameType;
+        applyGameTypeRules();
         document.getElementById('playerInput').value = '';
         renderTable();
         updateLeaderboard();
@@ -274,12 +305,52 @@ function changeGameMode() {
     saveData();
 }
 
+function applyGameTypeRules() {
+    const addRoundBtn = document.getElementById('addRoundBtn');
+    if (gameType === '301') {
+        gameMode = 'lowest';
+        document.getElementById('gameMode').value = gameMode;
+        document.getElementById('gameMode').disabled = true;
+        if (addRoundBtn) addRoundBtn.disabled = false;
+    } else {
+        document.getElementById('gameMode').disabled = false;
+        if (gameType === 'normal' || gameType === 'boms' || gameType === 'casino') {
+            gameMode = 'highest';
+            document.getElementById('gameMode').value = gameMode;
+        }
+        if (addRoundBtn) addRoundBtn.disabled = (gameType === 'femkamp');
+    }
+
+    if (gameType === 'femkamp') {
+        if (rounds !== 5) {
+            rounds = 5;
+            players.forEach(player => {
+                if (player.scores.length < rounds) {
+                    player.scores = player.scores.concat(Array(rounds - player.scores.length).fill(0));
+                } else if (player.scores.length > rounds) {
+                    player.scores = player.scores.slice(0, rounds);
+                }
+            });
+        }
+    }
+}
+
+// Endre spilltype
+function changeGameType() {
+    gameType = document.getElementById('gameType').value;
+    applyGameTypeRules();
+    renderTable();
+    updateLeaderboard();
+    saveData();
+}
+
 // Lagre data til localStorage
 function saveData() {
     const data = {
         players: players,
         rounds: rounds,
-        gameMode: gameMode
+        gameMode: gameMode,
+        gameType: gameType
     };
     localStorage.setItem('kortspillData', JSON.stringify(data));
 }
